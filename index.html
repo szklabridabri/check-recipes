@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seeking Chef – What Can I Cook?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6ec;
+    --card: #fffdf8;
+    --warm1: #c8602a;
+    --warm2: #e8914a;
+    --warm3: #f5c491;
+    --green: #4a7c59;
+    --green-light: #d4edda;
+    --text: #2d2416;
+    --text-soft: #7a6a55;
+    --border: #e8d9c4;
+    --shadow: rgba(100,60,10,0.10);
+    --chip-bg: #fbeedd;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #3d1f0a 0%, #7a3b1e 50%, #c8602a 100%);
+    color: #fff;
+    text-align: center;
+    padding: 48px 20px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .header-emoji { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -1px; position: relative; }
+  header h1 span { color: var(--warm3); font-style: italic; }
+  header p { margin-top: 10px; font-size: clamp(0.9rem, 2.5vw, 1.1rem); opacity: 0.85; position: relative; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
+
+  .panel { background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: 0 4px 24px var(--shadow); margin-bottom: 28px; }
+  .panel h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--warm1); margin-bottom: 18px; }
+
+  .search-wrap { position: relative; margin-bottom: 14px; }
+  .search-wrap input {
+    width: 100%; padding: 14px 18px 14px 48px;
+    border: 2px solid var(--border); border-radius: 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 1rem;
+    background: var(--bg); color: var(--text); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--warm2); box-shadow: 0 0 0 3px rgba(200,96,42,0.12); }
+  .search-wrap::before { content: '🔍'; position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; pointer-events: none; }
+
+  .autocomplete-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; box-shadow: 0 8px 32px var(--shadow); z-index: 100; max-height: 260px; overflow-y: auto; display: none; }
+  .autocomplete-list.open { display: block; }
+  .autocomplete-item { padding: 12px 18px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 0.95rem; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+  .autocomplete-item:last-child { border-bottom: none; }
+  .autocomplete-item:hover, .autocomplete-item.highlighted { background: var(--chip-bg); }
+  .autocomplete-item .emoji { font-size: 1.3rem; }
+  .autocomplete-item b { color: var(--warm1); }
+
+  .selected-label { font-size: 0.8rem; color: var(--text-soft); margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 42px; align-items: flex-start; }
+  .chip { display: flex; align-items: center; gap: 6px; padding: 7px 14px; background: var(--chip-bg); border: 1.5px solid var(--warm3); border-radius: 50px; font-size: 0.88rem; font-weight: 500; color: var(--warm1); animation: chipIn 0.25s ease; }
+  @keyframes chipIn { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .chip .remove { cursor: pointer; font-size: 0.7rem; opacity: 0.7; background: var(--warm3); border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: opacity 0.2s, background 0.2s; }
+  .chip .remove:hover { opacity: 1; background: var(--warm2); color: #fff; }
+  .chip-empty { color: var(--text-soft); font-style: italic; font-size: 0.9rem; padding: 8px 0; }
+
+  .quick-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .quick-btn { padding: 6px 14px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text-soft); font-size: 0.83rem; cursor: pointer; transition: all 0.2s; }
+  .quick-btn:hover { background: var(--chip-bg); border-color: var(--warm3); color: var(--warm1); }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn-find { display: inline-flex; align-items: center; gap: 10px; padding: 14px 32px; background: linear-gradient(135deg, var(--warm1), var(--warm2)); color: #fff; border: none; border-radius: 14px; font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(200,96,42,0.35); transition: transform 0.15s, box-shadow 0.15s; }
+  .btn-find:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(200,96,42,0.4); }
+  .btn-clear { display: inline-flex; align-items: center; gap: 8px; padding: 14px 22px; background: transparent; color: var(--text-soft); border: 1.5px solid var(--border); border-radius: 14px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; font-weight: 500; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .btn-clear:hover { border-color: var(--warm2); color: var(--warm1); }
+
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .filter-tab { padding: 8px 18px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--card); color: var(--text-soft); font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .filter-tab.active, .filter-tab:hover { background: var(--warm1); color: #fff; border-color: var(--warm1); }
+
+  .results-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--text); margin-bottom: 4px; }
+  .results-count { color: var(--text-soft); font-size: 0.88rem; margin-bottom: 22px; }
+
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+  @media (max-width: 600px) { .results-grid { grid-template-columns: 1fr; } }
+
+  .recipe-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: 0 2px 12px var(--shadow); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; animation: cardIn 0.35s ease both; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .recipe-card:hover { transform: translateY(-4px); box-shadow: 0 10px 32px var(--shadow); }
+  .card-emoji { background: linear-gradient(135deg, #fbeedd, #f5dfc4); text-align: center; font-size: 3rem; padding: 24px 20px; border-bottom: 1.5px solid var(--border); }
+  .card-body { padding: 18px; }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+  .card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+  .badge-time { background: #e8f4fd; color: #1a6fa0; }
+  .badge-diff.easy { background: var(--green-light); color: var(--green); }
+  .badge-diff.medium { background: #fff0e0; color: #b05a00; }
+  .badge-diff.hard { background: #fde8e8; color: #a02020; }
+  .badge-cat { background: #f0ecff; color: #5b3fa0; }
+  .card-desc { color: var(--text-soft); font-size: 0.85rem; line-height: 1.55; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .match-line { font-size: 0.78rem; color: var(--green); font-weight: 600; }
+  .match-line span { background: var(--green-light); border-radius: 50px; padding: 2px 8px; margin-right: 4px; }
+
+  /* MODAL */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(30,15,5,0.65); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: flex-start; justify-content: center; padding: 20px; overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--card); border-radius: 24px; max-width: 700px; width: 100%; margin: auto; box-shadow: 0 24px 80px rgba(30,15,5,0.3); transform: scale(0.95) translateY(20px); transition: transform 0.3s ease; overflow: hidden; }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-hero { background: linear-gradient(135deg, #fbeedd, #f0d4a8); text-align: center; font-size: 5rem; padding: 32px 20px 24px; position: relative; }
+  .modal-close { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.75); border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; color: var(--text); }
+  .modal-close:hover { background: #fff; }
+  .modal-content { padding: 26px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 10px; }
+  .modal-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1.5px dashed var(--border); }
+  .modal-desc { color: var(--text-soft); line-height: 1.7; margin-bottom: 22px; font-size: 0.97rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--warm1); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .ingr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 24px; }
+  .ingr-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: var(--bg); border-radius: 10px; font-size: 0.88rem; border: 1px solid var(--border); }
+  .ingr-item.have { border-left: 3px solid var(--green); }
+  .ingr-item.missing { border-left: 3px solid #e05555; opacity: 0.7; }
+  .steps-list { list-style: none; }
+  .step-item { display: flex; gap: 14px; margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .step-item:last-child { border-bottom: none; margin-bottom: 0; }
+  .step-num { min-width: 32px; height: 32px; background: linear-gradient(135deg, var(--warm1), var(--warm2)); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; flex-shrink: 0; margin-top: 2px; }
+  .step-text { font-size: 0.95rem; line-height: 1.65; color: var(--text); }
+  .step-tip { margin-top: 6px; font-size: 0.82rem; color: var(--green); font-style: italic; background: var(--green-light); padding: 5px 10px; border-radius: 8px; }
+  .pro-tips { margin-top: 22px; padding: 16px; background: linear-gradient(135deg, #fffbe8, #fdf0d0); border: 1.5px solid var(--warm3); border-radius: 14px; }
+  .pro-tips h4 { color: var(--warm1); font-size: 0.9rem; margin-bottom: 8px; }
+  .pro-tips li { font-size: 0.85rem; color: var(--text-soft); line-height: 1.6; margin-bottom: 4px; margin-left: 16px; }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-soft); }
+  .empty-state .e-icon { font-size: 4rem; margin-bottom: 16px; }
+  .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 0.92rem; max-width: 380px; margin: 0 auto; }
+
+  footer { text-align: center; padding: 24px 20px; color: var(--text-soft); font-size: 0.82rem; border-top: 1.5px solid var(--border); margin-top: 32px; }
+  ::-webkit-scrollbar { width: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--warm3); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="header-emoji">🍳</span>
+  <h1>Seeking <span>Chef</span></h1>
+  <p>Tell us what's in your kitchen — we'll tell you what to cook!</p>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <h2>What do you have? 🧺</h2>
+    <div class="search-wrap">
+      <input type="text" id="ingredientInput" placeholder="Type an ingredient, e.g. 'eggs', 'avoc'…" autocomplete="off" />
+      <div class="autocomplete-list" id="autocompleteList"></div>
+    </div>
+    <div class="selected-label">Your ingredients</div>
+    <div class="chips" id="chipsContainer">
+      <span class="chip-empty" id="chipEmpty">Nothing added yet — start typing above!</span>
+    </div>
+    <div style="margin-top:14px">
+      <div class="selected-label">Quick add</div>
+      <div class="quick-row" id="quickRow"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-find" onclick="findRecipes()">🍽️ Find Recipes</button>
+      <button class="btn-clear" onclick="clearAll()">✕ Clear All</button>
+    </div>
+  </div>
+
+  <div id="resultsSection" style="display:none">
+    <div class="filter-row" id="filterRow"></div>
+    <div class="results-title" id="resultsTitle"></div>
+    <div class="results-count" id="resultsCount"></div>
+    <div class="results-grid" id="resultsGrid"></div>
+  </div>
+
+  <div id="initialState">
+    <div class="empty-state">
+      <div class="e-icon">👨‍🍳</div>
+      <h3>Ready to cook something amazing?</h3>
+      <p>Add ingredients from your kitchen and instantly discover recipes you can make right now!</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-hero">
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+      <span id="modalEmoji"></span>
+    </div>
+    <div class="modal-content">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="section-title">🧺 Ingredients</div>
+      <div class="ingr-grid" id="modalIngredients"></div>
+      <div class="section-title">📋 Step-by-Step Instructions</div>
+      <ol class="steps-list" id="modalSteps"></ol>
+      <div class="pro-tips" id="modalTips"></div>
+    </div>
+  </div>
+</div>
+
+<footer>🍴 Seeking Chef — Made with love for home cooks everywhere</footer>
+
+<script>
+// ─────────────────────────────────────────────
+//  INGREDIENT DICTIONARY  (for autocomplete)
+// ─────────────────────────────────────────────
+const INGREDIENTS = [
+  // Dairy & Eggs
+  {name:"eggs",emoji:"🥚"},{name:"butter",emoji:"🧈"},{name:"milk",emoji:"🥛"},
+  {name:"heavy cream",emoji:"🥛"},{name:"sour cream",emoji:"🥛"},{name:"yogurt",emoji:"🥛"},
+  {name:"Greek yogurt",emoji:"🥛"},{name:"cream cheese",emoji:"🧀"},{name:"cheese",emoji:"🧀"},
+  {name:"cheddar cheese",emoji:"🧀"},{name:"mozzarella",emoji:"🧀"},{name:"parmesan",emoji:"🧀"},
+  {name:"feta cheese",emoji:"🧀"},{name:"swiss cheese",emoji:"🧀"},{name:"gruyere",emoji:"🧀"},
+  
+  // Baking & Dry Goods
+  {name:"flour",emoji:"🌾"},{name:"sugar",emoji:"🍬"},{name:"brown sugar",emoji:"🍬"},
+  {name:"powdered sugar",emoji:"🍬"},{name:"baking powder",emoji:"🥄"},{name:"baking soda",emoji:"🥄"},
+  {name:"yeast",emoji:"🫧"},{name:"cornstarch",emoji:"🌽"},{name:"breadcrumbs",emoji:"🍞"},
+  {name:"cocoa powder",emoji:"🍫"},{name:"chocolate chips",emoji:"🍫"},{name:"dark chocolate",emoji:"🍫"},
+  {name:"oats",emoji:"🌾"},{name:"rice",emoji:"🍚"},{name:"pasta",emoji:"🍝"},
+  {name:"spaghetti",emoji:"🍝"},{name:"noodles",emoji:"🍜"},{name:"egg noodles",emoji:"🍜"},
+  {name:"couscous",emoji:"🌾"},{name:"quinoa",emoji:"🌾"},{name:"bread",emoji:"🍞"},
+  {name:"pita bread",emoji:"🥙"},{name:"tortilla",emoji:"🌮"},{name:"baguette",emoji:"🥖"},
+  {name:"cuban rolls",emoji:"🥖"},
+  
+  // Meats & Proteins
+  {name:"chicken breast",emoji:"🍗"},{name:"chicken thighs",emoji:"🍗"},{name:"whole chicken",emoji:"🐔"},
+  {name:"ground beef",emoji:"🥩"},{name:"beef",emoji:"🥩"},{name:"steak",emoji:"🥩"},
+  {name:"flank steak",emoji:"🥩"},{name:"sirloin",emoji:"🥩"},{name:"ribeye",emoji:"🥩"},
+  {name:"ground pork",emoji:"🥩"},{name:"pork ribs",emoji:"🍖"},{name:"pork roast",emoji:"🍖"},
+  {name:"ham",emoji:"🥓"},{name:"bacon",emoji:"🥓"},{name:"sausage",emoji:"🌭"},
+  {name:"chorizo",emoji:"🌭"},{name:"lamb",emoji:"🥩"},{name:"turkey",emoji:"🦃"},
+  {name:"tofu",emoji:"🟪"},{name:"tempeh",emoji:"🟫"},{name:"seitan",emoji:"🍞"},
+  
+  // Seafood
+  {name:"salmon",emoji:"🐟"},{name:"shrimp",emoji:"🦐"},{name:"tuna",emoji:"🐠"},
+  {name:"white fish",emoji:"🐟"},{name:"cod",emoji:"🐟"},{name:"tilapia",emoji:"🐟"},
+  {name:"scallops",emoji:"🐚"},{name:"mussels",emoji:"🦪"},{name:"clams",emoji:"🦪"},
+  {name:"calamari",emoji:"🐙"},{name:"anchovies",emoji:"🐟"},{name:"sardines",emoji:"🐟"},
+  
+  // Vegetables
+  {name:"onion",emoji:"🧅"},{name:"garlic",emoji:"🧄"},{name:"spring onion",emoji:"🌿"},
+  {name:"shallot",emoji:"🧅"},{name:"potato",emoji:"🥔"},{name:"sweet potato",emoji:"🍠"},
+  {name:"carrot",emoji:"🥕"},{name:"celery",emoji:"🌿"},{name:"tomato",emoji:"🍅"},
+  {name:"cherry tomatoes",emoji:"🍅"},{name:"bell pepper",emoji:"🫑"},{name:"red bell pepper",emoji:"🫑"},
+  {name:"green bell pepper",emoji:"🫑"},{name:"jalapeño",emoji:"🌶️"},{name:"chili pepper",emoji:"🌶️"},
+  {name:"cucumber",emoji:"🥒"},{name:"zucchini",emoji:"🥒"},{name:"broccoli",emoji:"🥦"},
+  {name:"cauliflower",emoji:"🥦"},{name:"cabbage",emoji:"🥬"},{name:"lettuce",emoji:"🥬"},
+  {name:"spinach",emoji:"🌿"},{name:"kale",emoji:"🌿"},{name:"arugula",emoji:"🌿"},
+  {name:"mushroom",emoji:"🍄"},{name:"asparagus",emoji:"🌿"},{name:"green beans",emoji:"🫛"},
+  {name:"peas",emoji:"🫛"},{name:"corn",emoji:"🌽"},{name:"artichoke",emoji:"🌿"},
+  {name:"eggplant",emoji:"🍆"},{name:"pumpkin",emoji:"🎃"},{name:"butternut squash",emoji:"🎃"},
+  {name:"radish",emoji:"🥕"},{name:"turnip",emoji:"🥕"},{name:"beet",emoji:"🥕"},
+  {name:"brussels sprouts",emoji:"🥬"},{name:"okra",emoji:"🌿"},{name:"leek",emoji:"🌿"},
+  
+  // Legumes & Pulses
+  {name:"chickpeas",emoji:"🫘"},{name:"black beans",emoji:"🫘"},{name:"kidney beans",emoji:"🫘"},
+  {name:"pinto beans",emoji:"🫘"},{name:"cannellini beans",emoji:"🫘"},{name:"lentils",emoji:"🫘"},
+  {name:"brown lentils",emoji:"🫘"},{name:"red lentils",emoji:"🫘"},{name:"green lentils",emoji:"🫘"},
+  
+  // Fruits
+  {name:"lemon",emoji:"🍋"},{name:"lime",emoji:"🍋"},{name:"orange",emoji:"🍊"},
+  {name:"grapefruit",emoji:"🍊"},{name:"banana",emoji:"🍌"},{name:"apple",emoji:"🍎"},
+  {name:"pear",emoji:"🍐"},{name:"avocado",emoji:"🥑"},{name:"strawberry",emoji:"🍓"},
+  {name:"blueberry",emoji:"🫐"},{name:"raspberries",emoji:"🍓"},{name:"blackberries",emoji:"🍓"},
+  {name:"mango",emoji:"🥭"},{name:"pineapple",emoji:"🍍"},{name:"peach",emoji:"🍑"},
+  {name:"plum",emoji:"🟣"},{name:"cherries",emoji:"🍒"},{name:"grapes",emoji:"🍇"},
+  {name:"raisins",emoji:"🍇"},{name:"cranberries",emoji:"🔴"},{name:"coconut",emoji:"🥥"},
+  {name:"dates",emoji:"🌴"},{name:"figs",emoji:"🟣"},{name:"rhubarb",emoji:"🌿"},
+  
+  // Herbs & Spices
+  {name:"salt",emoji:"🧂"},{name:"black pepper",emoji:"🌶️"},{name:"white pepper",emoji:"🌶️"},
+  {name:"paprika",emoji:"🌶️"},{name:"smoked paprika",emoji:"🌶️"},{name:"chili powder",emoji:"🌶️"},
+  {name:"chili flakes",emoji:"🌶️"},{name:"cayenne",emoji:"🌶️"},{name:"cumin",emoji:"🌿"},
+  {name:"coriander",emoji:"🌿"},{name:"turmeric",emoji:"🟡"},{name:"curry powder",emoji:"🟡"},
+  {name:"garam masala",emoji:"🟫"},{name:"cinnamon",emoji:"🌿"},{name:"nutmeg",emoji:"🌰"},
+  {name:"cloves",emoji:"🌰"},{name:"cardamom",emoji:"🟢"},{name:"ginger",emoji:"🫚"},
+  {name:"galangal",emoji:"🫚"},{name:"oregano",emoji:"🌿"},{name:"basil",emoji:"🌿"},
+  {name:"thyme",emoji:"🌿"},{name:"rosemary",emoji:"🌿"},{name:"parsley",emoji:"🌿"},
+  {name:"cilantro",emoji:"🌿"},{name:"dill",emoji:"🌿"},{name:"mint",emoji:"🌿"},
+  {name:"sage",emoji:"🌿"},{name:"bay leaf",emoji:"🍃"},{name:"lemongrass",emoji:"🌿"},
+  {name:"saffron",emoji:"🌺"},{name:"vanilla extract",emoji:"🫙"},{name:"sesame seeds",emoji:"🌾"},
+  {name:"poppy seeds",emoji:"🌾"},{name:"mustard seeds",emoji:"🟡"},{name:"fennel seeds",emoji:"🌿"},
+  {name:"caraway seeds",emoji:"🌿"},
+  
+  // Oils, Vinegars & Condiments
+  {name:"olive oil",emoji:"🫒"},{name:"vegetable oil",emoji:"🛢️"},{name:"canola oil",emoji:"🛢️"},
+  {name:"coconut oil",emoji:"🥥"},{name:"sesame oil",emoji:"🫙"},{name:"vinegar",emoji:"🫙"},
+  {name:"white vinegar",emoji:"🫙"},{name:"apple cider vinegar",emoji:"🍎"},{name:"red wine vinegar",emoji:"🍷"},
+  {name:"balsamic vinegar",emoji:"🫙"},{name:"rice vinegar",emoji:"🍚"},{name:"soy sauce",emoji:"🍶"},
+  {name:"tamari",emoji:"🍶"},{name:"fish sauce",emoji:"🐟"},{name:"worcestershire sauce",emoji:"🫙"},
+  {name:"hoisin sauce",emoji:"🟫"},{name:"oyster sauce",emoji:"🦪"},{name:"sriracha",emoji:"🌶️"},
+  {name:"hot sauce",emoji:"🌶️"},{name:"mustard",emoji:"🟡"},{name:"dijon mustard",emoji:"🟡"},
+  {name:"yellow mustard",emoji:"🟡"},{name:"ketchup",emoji:"🟥"},{name:"mayonnaise",emoji:"🥣"},
+  {name:"tahini",emoji:"🫙"},{name:"peanut butter",emoji:"🥜"},{name:"almond butter",emoji:"🥜"},
+  {name:"honey",emoji:"🍯"},{name:"maple syrup",emoji:"🍁"},{name:"molasses",emoji:"🫙"},
+  {name:"corn syrup",emoji:"🫙"},{name:"jam",emoji:"🍓"},{name:"marmalade",emoji:"🍊"},
+  {name:"pesto",emoji:"🌿"},{name:"tomato paste",emoji:"🍅"},{name:"tomato sauce",emoji:"🍅"},
+  {name:"BBQ sauce",emoji:"🟫"},{name:"teriyaki sauce",emoji:"🟫"},{name:"coconut milk",emoji:"🥥"},
+  {name:"coconut cream",emoji:"🥥"},
+  
+  // Broths & Canned Goods
+  {name:"chicken broth",emoji:"🫙"},{name:"beef broth",emoji:"🫙"},{name:"vegetable broth",emoji:"🫙"},
+  {name:"fish stock",emoji:"🐟"},{name:"canned tomatoes",emoji:"🍅"},{name:"crushed tomatoes",emoji:"🍅"},
+  {name:"diced tomatoes",emoji:"🍅"},{name:"tomato sauce",emoji:"🥫"},{name:"tomato paste",emoji:"🥫"},
+  {name:"canned corn",emoji:"🌽"},{name:"canned beans",emoji:"🫘"},{name:"canned tuna",emoji:"🐟"},
+  {name:"canned salmon",emoji:"🐟"},{name:"coconut milk",emoji:"🥥"},{name:"olives",emoji:"🫒"},
+  {name:"capers",emoji:"🫙"},{name:"pickles",emoji:"🥒"},{name:"sauerkraut",emoji:"🥬"},
+  
+  // Nuts & Seeds
+  {name:"walnuts",emoji:"🌰"},{name:"almonds",emoji:"🌰"},{name:"pecans",emoji:"🌰"},
+  {name:"cashews",emoji:"🌰"},{name:"hazelnuts",emoji:"🌰"},{name:"macadamia nuts",emoji:"🌰"},
+  {name:"peanuts",emoji:"🥜"},{name:"pine nuts",emoji:"🌰"},{name:"pistachios",emoji:"🌰"},
+  {name:"sesame seeds",emoji:"🌾"},{name:"sunflower seeds",emoji:"🌻"},{name:"pumpkin seeds",emoji:"🎃"},
+  {name:"chia seeds",emoji:"⚫"},{name:"flax seeds",emoji:"🟤"},{name:"hemp seeds",emoji:"🟢"},
+  {name:"poppy seeds",emoji:"⚫"},
+  
+  // International & Specialty
+  {name:"noril",emoji:"🌿"},{name:"kombu",emoji:"🌿"},{name:"mirin",emoji:"🍶"},
+  {name:"sake",emoji:"🍶"},{name:"miso",emoji:"🟫"},{name:"gochujang",emoji:"🌶️"},
+  {name:"kimchi",emoji:"🥬"},{name:"harissa",emoji:"🌶️"},{name:"za'atar",emoji:"🌿"},
+  {name:"sumac",emoji:"🔴"},{name:"tamarind",emoji:"🟫"},{name:"panko",emoji:"🍞"},
+  {name:"phyllo dough",emoji:"🥟"},{name:"puff pastry",emoji:"🥟"},{name:"pie crust",emoji:"🥧"},
+];
+
+const QUICK = ["eggs","pasta","chicken breast","potato","rice","banana","avocado","tomato","garlic","onion","cheese","flour"];
+
+// ─────────────────────────────────────────────
+//  RECIPE DATABASE  (10 recipes)
+// ─────────────────────────────────────────────
+// Add your own recipes by copying the object structure below!
+const RECIPES = [
+{
+  id: 1,
+  emoji: "🍳",
+  title: "Creamy Scrambled Eggs",
+  category: "Breakfast",
+  time: "5 min",
+  difficulty: "easy",
+  servings: 2,
+  desc: "The softest, creamiest scrambled eggs you'll ever taste. This is the very first recipe every cook should master — it takes 5 minutes and makes the perfect start to any morning!",
+  ingredients: [
+    { name: "eggs", amount: "4 large", required: true },
+    { name: "butter", amount: "1 tbsp", required: true },
+    { name: "milk", amount: "2 tbsp", required: false },
+    { name: "salt", amount: "a pinch", required: true },
+    { name: "black pepper", amount: "a pinch", required: false },
+  ],
+  steps: [
+    {
+      text: "Crack 4 eggs into a bowl. Remove any tiny shell pieces! Add 2 tablespoons of milk, a pinch of salt, and a pinch of pepper.",
+      tip: "Milk makes them extra creamy and fluffy!"
+    },
+    {
+      text: "Beat the eggs with a fork for about 30 seconds until the yolks and whites are totally mixed and the same golden-yellow color — no streaks.",
+    },
+    {
+      text: "Put a small non-stick pan on the stove on VERY LOW heat (the lowest it goes). Add 1 tablespoon of butter. Wait for it to melt gently — it should NOT bubble or turn brown.",
+      tip: "Low heat is the #1 secret. High heat = dry, rubbery eggs. Low heat = silky, creamy eggs!"
+    },
+    {
+      text: "Pour in the egg mixture. Wait 10 seconds. Then, using a silicone spatula, slowly drag the eggs from the edges toward the center. Keep doing this every few seconds.",
+    },
+    {
+      text: "When the eggs look almost set but still slightly shiny and wet on top, turn the heat OFF. The pan's remaining heat will finish cooking them. Serve immediately on toast!",
+      tip: "This is called 'carry-over cooking'. Taking them off heat while they look slightly underdone is the secret to perfect eggs!"
+    }
+  ],
+  tips: [
+    "Eat immediately — scrambled eggs get rubbery fast",
+    "Cold butter straight from the fridge actually works great — it melts slowly and keeps heat low",
+    "For extra luxury, add a small dollop of cream cheese or crème fraîche at the end"
+  ]
+},
+{
+  id: 2,
+  emoji: "🥞",
+  title: "Fluffy Buttermilk Pancakes",
+  category: "Breakfast",
+  time: "20 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Light, thick, fluffy pancakes with crispy golden edges — the weekend breakfast everyone looks forward to. Once you nail these, your family will request them every single week!",
+  ingredients: [
+    { name: "flour", amount: "1½ cups", required: true },
+    { name: "eggs", amount: "2 large", required: true },
+    { name: "milk", amount: "1¼ cups", required: true },
+    { name: "butter", amount: "3 tbsp melted", required: true },
+    { name: "sugar", amount: "2 tbsp", required: true },
+    { name: "baking powder", amount: "2 tsp", required: true },
+    { name: "salt", amount: "½ tsp", required: true },
+    { name: "vanilla extract", amount: "1 tsp", required: false },
+  ],
+  steps: [
+    {
+      text: "In a large bowl, stir together the flour, sugar, baking powder, and salt. Make sure everything is evenly mixed — use a fork or whisk.",
+    },
+    {
+      text: "In a separate bowl, beat 2 eggs, then add the milk, melted butter, and vanilla. Stir until combined.",
+    },
+    {
+      text: "Pour the wet bowl into the dry bowl. Stir GENTLY — only about 10-12 stirs. The batter will look lumpy and that is PERFECT. Do not keep stirring to make it smooth!",
+      tip: "Lumpy batter = tall, fluffy pancakes. Smooth batter = flat, tough pancakes. Stop mixing early!"
+    },
+    {
+      text: "Heat a non-stick pan over MEDIUM heat. Add a tiny knob of butter. When it melts and the pan is warm, pour about ¼ cup of batter per pancake.",
+    },
+    {
+      text: "Watch for bubbles — when bubbles appear all over the top surface AND the edges look set (not wet), flip the pancake ONCE with a wide spatula. Cook 1–2 more minutes until the bottom is golden.",
+      tip: "Only flip once! Every extra flip removes fluffiness. Resist the urge!"
+    },
+    {
+      text: "Serve immediately with maple syrup, fresh fruit, or a light dusting of powdered sugar. Keep finished pancakes warm in a 200°F (90°C) oven on a tray while you make the rest."
+    }
+  ],
+  tips: [
+    "Don't press down on the pancake after flipping — you'll squash all the air bubbles",
+    "If batter is too thick to pour easily, add a splash more milk",
+    "Room temperature eggs and milk give slightly better results"
+  ]
+},
+{
+  id: 3,
+  emoji: "🍝",
+  title: "Spaghetti Carbonara",
+  category: "Pasta",
+  time: "25 min",
+  difficulty: "medium",
+  servings: 4,
+  desc: "The most famous pasta from Rome — creamy, glossy, rich sauce made only from eggs and cheese. No cream is used — the eggs ARE the sauce! It sounds complicated but once you get it, you'll make it weekly.",
+  ingredients: [
+    { name: "spaghetti", amount: "400g", required: true },
+    { name: "bacon", amount: "200g or pancetta/guanciale", required: true },
+    { name: "eggs", amount: "4 yolks + 1 whole egg", required: true },
+    { name: "parmesan", amount: "100g finely grated", required: true },
+    { name: "black pepper", amount: "LOTS — 1+ tbsp freshly ground", required: true },
+    { name: "salt", amount: "for pasta water", required: true },
+  ],
+  steps: [
+    {
+      text: "Bring a large pot of water to a boil. Add a very generous amount of salt — the water should taste like the sea. Cook spaghetti until al dente (follow package time minus 1 minute — it should still have a slight bite).",
+    },
+    {
+      text: "While pasta cooks, cut the bacon into small cubes and cook in a pan on MEDIUM heat until crispy and golden. No extra oil needed — the bacon fat is flavor! Keep all the fat in the pan.",
+    },
+    {
+      text: "In a bowl, mix 4 egg yolks + 1 whole egg with ALL the grated parmesan and a generous amount of black pepper. Stir into a thick, paste-like mixture.",
+      tip: "Use freshly ground pepper — a lot of it. Black pepper is not just a garnish in carbonara, it's a key flavor!"
+    },
+    {
+      text: "Before draining pasta, scoop out 1 full cup of the starchy cooking water and set it aside. This is liquid gold for the sauce!",
+    },
+    {
+      text: "Drain pasta. Add it immediately to the bacon pan. Turn the heat to its LOWEST setting (or turn it completely OFF). Pour the egg-cheese mixture over the pasta and toss very quickly.",
+      tip: "The heat MUST be very low or off completely when adding eggs — if the pan is too hot, the eggs will scramble instead of becoming a creamy sauce!"
+    },
+    {
+      text: "Add pasta water a small splash at a time, tossing constantly between each addition, until you have a silky, glossy sauce that coats every strand. Serve immediately with extra parmesan and lots of black pepper!"
+    }
+  ],
+  tips: [
+    "Temperature control is everything — eggs must melt into a sauce, not scramble",
+    "Freshly grated parmesan (not the pre-shredded kind) melts into the sauce beautifully",
+    "Eat it immediately — carbonara does not reheat well and becomes clumpy"
+  ]
+},
+{
+  id: 4,
+  emoji: "🍗",
+  title: "Roast Chicken & Vegetables",
+  category: "Dinner",
+  time: "1h 30min",
+  difficulty: "medium",
+  servings: 4,
+  desc: "The ultimate Sunday dinner — a whole chicken roasted until the skin is crispy and golden, surrounded by caramelized vegetables that soak up all those amazing juices. One pan, one dinner, pure magic.",
+  ingredients: [
+    { name: "chicken breast", amount: "1 whole chicken (~2kg)", required: true },
+    { name: "butter", amount: "4 tbsp softened", required: true },
+    { name: "garlic", amount: "6 cloves", required: true },
+    { name: "potato", amount: "4 medium", required: true },
+    { name: "carrot", amount: "3 large", required: true },
+    { name: "onion", amount: "2 medium", required: true },
+    { name: "lemon", amount: "1", required: true },
+    { name: "rosemary", amount: "3 sprigs", required: false },
+    { name: "thyme", amount: "3 sprigs", required: false },
+    { name: "olive oil", amount: "3 tbsp", required: true },
+    { name: "salt", amount: "generous amount", required: true },
+    { name: "black pepper", amount: "generous amount", required: true },
+  ],
+  steps: [
+    {
+      text: "Take the chicken out of the fridge 30 minutes before cooking. Cold chicken doesn't cook as evenly. Preheat your oven to 425°F (220°C).",
+    },
+    {
+      text: "Pat the chicken COMPLETELY dry with paper towels — the skin must be dry to get crispy. Rub all over with softened butter, then season generously with salt and pepper. Try to get some butter under the breast skin by gently lifting it.",
+      tip: "Dry skin + butter + hot oven = crispy golden skin! Moisture is the enemy of crispiness."
+    },
+    {
+      text: "Stuff the cavity of the chicken with the lemon (cut in half and squeezed), a few garlic cloves, and the fresh herbs. This perfumes the chicken from the inside.",
+    },
+    {
+      text: "Cut potatoes into large chunks, carrots into thick sticks, and onion into wedges. Toss everything in a roasting pan with olive oil, salt, pepper, and the remaining garlic cloves.",
+    },
+    {
+      text: "Place the chicken ON TOP of the vegetables in the pan. Roast at 425°F for 20 minutes to develop color, then reduce heat to 375°F (190°C) and roast for another 50–60 minutes.",
+      tip: "The chicken sits on the vegetables so the juices drip down and flavor them as they cook — genius one-pan cooking!"
+    },
+    {
+      text: "The chicken is done when you pierce the thickest part of the thigh and the juices run completely clear (not pink). Rest the chicken for 10–15 minutes before carving — this keeps all the juices inside!",
+      tip: "Resting is NOT optional. Cutting too early lets all the juice run out onto the cutting board instead of staying in the meat!"
+    }
+  ],
+  tips: [
+    "Pat the skin very dry — this is the most important step for crispy skin",
+    "Don't crowd the vegetables or they'll steam instead of caramelize",
+    "Save the carcass and any leftover juices — they make incredible chicken broth!"
+  ]
+},
+{
+  id: 5,
+  emoji: "🍫",
+  title: "Chocolate Chip Cookies",
+  category: "Desserts",
+  time: "30 min",
+  difficulty: "easy",
+  servings: 24,
+  desc: "Crispy edges, chewy centers, loaded with melted chocolate — the only cookie recipe you'll ever need. These disappear within minutes every single time you make them.",
+  ingredients: [
+    { name: "flour", amount: "2¼ cups", required: true },
+    { name: "butter", amount: "1 cup (225g) softened", required: true },
+    { name: "sugar", amount: "¾ cup white", required: true },
+    { name: "brown sugar", amount: "¾ cup packed", required: true },
+    { name: "eggs", amount: "2 large", required: true },
+    { name: "vanilla extract", amount: "2 tsp", required: true },
+    { name: "baking soda", amount: "1 tsp", required: true },
+    { name: "salt", amount: "1 tsp", required: true },
+    { name: "chocolate chips", amount: "2 cups", required: true },
+  ],
+  steps: [
+    {
+      text: "Preheat the oven to 375°F (190°C). Make sure your butter is at room temperature — it should be soft enough to press your finger into easily, but NOT melted.",
+    },
+    {
+      text: "In a large bowl, beat the softened butter with both sugars using a hand mixer or a wooden spoon for 3 full minutes until the mixture looks pale and fluffy.",
+      tip: "This creaming step adds air to the dough, which is what makes cookies light and chewy — don't rush it!"
+    },
+    {
+      text: "Add the eggs one at a time, beating after each one. Add the vanilla and mix until combined.",
+    },
+    {
+      text: "In a separate bowl, stir together the flour, baking soda, and salt. Add this to the butter mixture and stir just until a dough forms. Do not over-mix once the flour goes in!",
+      tip: "Overmixing after adding flour develops gluten, which makes cookies tough and cake-like rather than chewy."
+    },
+    {
+      text: "Fold in the chocolate chips with a spoon or spatula.",
+    },
+    {
+      text: "Drop rounded tablespoons of dough onto ungreased baking sheets, spacing them about 5cm apart. Bake for 9–11 minutes until the edges are golden but the centers still look slightly underdone and soft.",
+      tip: "Pull them out when they look barely done! They firm up as they cool. Over-baked cookies go hard very quickly."
+    },
+    {
+      text: "Let cool on the baking sheet for 5 minutes (they're very fragile hot!) before moving to a rack. Eat a warm one immediately — you deserve it!"
+    }
+  ],
+  tips: [
+    "Chilling the dough in the fridge for 1–24 hours makes thicker, chewier, more flavorful cookies",
+    "Sprinkle a tiny pinch of flaky sea salt on top before baking for a gourmet touch",
+    "If you want perfectly round cookies, roll the dough into balls instead of dropping with a spoon"
+  ]
+},
+{
+  id: 6,
+  emoji: "🥑",
+  title: "Avocado Toast",
+  category: "Breakfast",
+  time: "8 min",
+  difficulty: "easy",
+  servings: 2,
+  desc: "The most popular breakfast of the decade — creamy, seasoned avocado on perfectly crunchy toast. Simple, healthy, and absolutely delicious. Once you learn this, you'll make it constantly!",
+  ingredients: [
+    { name: "avocado", amount: "1 ripe", required: true },
+    { name: "bread", amount: "2 thick slices", required: true },
+    { name: "lemon", amount: "½", required: true },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: false },
+    { name: "chili flakes", amount: "a pinch", required: false },
+    { name: "eggs", amount: "2 (optional, for topping)", required: false },
+    { name: "olive oil", amount: "drizzle", required: false },
+  ],
+  steps: [
+    {
+      text: "Toast your bread until it's very crispy and golden. The crunchier the better — it needs to hold the weight of the avocado without going soggy.",
+    },
+    {
+      text: "While bread toasts, check if your avocado is ripe: press it gently. If it gives slightly under your finger, it's perfect. If it feels like a rock, it needs more days. If it feels mushy, it might be overripe.",
+      tip: "A ripe avocado is everything! An unripe avocado tastes like nothing and has a waxy texture. Be patient and wait for ripeness!"
+    },
+    {
+      text: "Cut the avocado in half lengthwise, all the way around the big seed. Twist the two halves in opposite directions to pull them apart. Remove the seed by gently scooping it out with a spoon. Scoop the green flesh into a bowl.",
+    },
+    {
+      text: "Squeeze the lemon juice over the avocado. Add a pinch of salt and pepper. Mash with a fork until creamy but still a little chunky — don't make it completely smooth!",
+    },
+    {
+      text: "Spread the mashed avocado generously on the toasted bread. Add a pinch of chili flakes and a tiny drizzle of olive oil on top.",
+    },
+    {
+      text: "Optional but amazing: fry or poach an egg and place it on top! The runny yolk mixes with the avocado and creates something truly special. Eat immediately!"
+    }
+  ],
+  tips: [
+    "The lemon juice prevents the avocado from turning brown AND adds essential brightness",
+    "Sourdough or thick-cut whole grain bread makes the best avocado toast",
+    "Add sliced cherry tomatoes or crumbled feta cheese for extra flavor"
+  ]
+},
+{
+  id: 7,
+  emoji: "🍔",
+  title: "Juicy Homemade Burgers",
+  category: "Dinner",
+  time: "25 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Thick, juicy beef burgers with a golden crust — better than any fast food restaurant and ready in under 30 minutes. Once you make these from scratch, frozen patties will never look the same again!",
+  ingredients: [
+    { name: "ground beef", amount: "600g (80% lean)", required: true },
+    { name: "bread", amount: "4 burger buns", required: true },
+    { name: "salt", amount: "1 tsp", required: true },
+    { name: "black pepper", amount: "1 tsp", required: true },
+    { name: "cheese", amount: "4 slices", required: false },
+    { name: "lettuce", amount: "4 leaves", required: false },
+    { name: "tomato", amount: "1 large", required: false },
+    { name: "onion", amount: "½", required: false },
+    { name: "mayonnaise", amount: "4 tbsp", required: false },
+    { name: "ketchup", amount: "4 tbsp", required: false },
+    { name: "mustard", amount: "2 tsp", required: false },
+  ],
+  steps: [
+    {
+      text: "Divide the ground beef into 4 equal portions. Handle them as LITTLE as possible — overworking the meat makes the burger tough. Gently form each into a patty about 2cm thick.",
+      tip: "The less you handle the meat, the juicier the burger. Treat it gently — just bring it together and stop!"
+    },
+    {
+      text: "Press your thumb into the center of each patty to make a small dimple. This is important — without it, the burger puffs up in the middle while cooking and doesn't lay flat.",
+      tip: "The dimple trick: burgers shrink and puff up when they cook. The dimple counteracts this so you get a flat, perfect burger!"
+    },
+    {
+      text: "Season both sides generously with salt and pepper RIGHT before cooking — not earlier, or the salt draws out moisture.",
+    },
+    {
+      text: "Heat a cast iron or heavy-bottomed pan on HIGH heat until it's very hot — it should almost be smoking. Add a tiny drop of oil. Place burgers in the pan. DO NOT press them down! DO NOT move them!",
+      tip: "A screaming hot pan = beautiful brown crust. A warm pan = grey, steamed, sad burgers."
+    },
+    {
+      text: "Cook 3–4 minutes until a dark golden-brown crust forms on the bottom. Flip ONCE. Cook 3–4 more minutes for medium. In the last 30 seconds, add a slice of cheese and cover the pan to melt it.",
+    },
+    {
+      text: "Toast the buns in the same pan or a toaster with a little butter. Build your burger: sauce on both bun halves, then lettuce, tomato, onion, the patty, and more sauce on top. Let it rest 1 minute before biting in!"
+    }
+  ],
+  tips: [
+    "Use 80/20 ground beef (80% lean, 20% fat) — the fat is what makes burgers juicy",
+    "NEVER press the patty with a spatula while cooking — all the juice squirts out!",
+    "A meat thermometer gives perfect results: 130°F = medium-rare, 145°F = medium, 160°F = well done"
+  ]
+},
+{
+  id: 8,
+  emoji: "🍲",
+  title: "Tomato Soup from Scratch",
+  category: "Soups",
+  time: "35 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Rich, velvety, deep-red tomato soup made entirely from scratch — nothing from a can compares to this. Serve it with a grilled cheese sandwich and you have one of the greatest meals on earth!",
+  ingredients: [
+    { name: "canned tomatoes", amount: "2 cans (800g)", required: true },
+    { name: "onion", amount: "1 large", required: true },
+    { name: "garlic", amount: "4 cloves", required: true },
+    { name: "butter", amount: "2 tbsp", required: true },
+    { name: "vegetable broth", amount: "2 cups", required: true },
+    { name: "heavy cream", amount: "¼ cup", required: false },
+    { name: "basil", amount: "handful fresh or 1 tsp dried", required: false },
+    { name: "sugar", amount: "1 tsp", required: false },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+    { name: "olive oil", amount: "1 tbsp", required: false },
+  ],
+  steps: [
+    {
+      text: "Peel and roughly chop the onion. Peel the garlic. You don't need to be neat about the size since everything will be blended later!",
+    },
+    {
+      text: "Melt the butter in a large pot over MEDIUM heat. Add the onion and cook for 8–10 minutes, stirring occasionally, until soft and slightly golden.",
+      tip: "Don't rush the onions! Cooking them slowly and gently develops a sweet, deep flavor that becomes the backbone of the whole soup."
+    },
+    {
+      text: "Add the garlic and cook for 1 more minute, stirring, until you can smell it (it turns fragrant very fast).",
+    },
+    {
+      text: "Add the canned tomatoes (use your hands or a spoon to break them up as they go in), vegetable broth, basil, and a tiny pinch of sugar. Stir everything together.",
+    },
+    {
+      text: "Bring to a boil, then reduce heat to LOW. Let it simmer for 20 minutes, stirring occasionally. The soup will darken and deepen in flavor.",
+    },
+    {
+      text: "Use an immersion blender to blend until completely smooth. Or carefully transfer to a regular blender in batches — only fill it halfway and hold the lid down with a folded towel!",
+      tip: "Always be careful blending hot liquids — they create steam pressure. Never fill a blender more than halfway with hot liquid!"
+    },
+    {
+      text: "Return to the pot. Stir in cream if using. Taste and adjust salt, pepper, and basil. Serve hot with crusty bread or a grilled cheese sandwich!"
+    }
+  ],
+  tips: [
+    "A tiny pinch of sugar balances the natural acidity of tomatoes — don't skip it",
+    "This soup freezes perfectly — make a double batch and freeze half",
+    "Leftovers taste even better the next day as the flavors develop overnight"
+  ]
+},
+{
+  id: 9,
+  emoji: "🥗",
+  title: "Classic Caesar Salad",
+  category: "Salads",
+  time: "15 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Crispy romaine lettuce, homemade creamy dressing, crunchy golden croutons, and lots of parmesan cheese — the most beloved salad in the world, made from scratch in 15 minutes!",
+  ingredients: [
+    { name: "lettuce", amount: "1 large romaine head", required: true },
+    { name: "parmesan", amount: "½ cup grated", required: true },
+    { name: "bread", amount: "2 thick slices for croutons", required: true },
+    { name: "olive oil", amount: "4 tbsp", required: true },
+    { name: "garlic", amount: "2 cloves", required: true },
+    { name: "lemon", amount: "1", required: true },
+    { name: "mayonnaise", amount: "3 tbsp", required: true },
+    { name: "mustard", amount: "1 tsp", required: false },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "lots", required: true },
+  ],
+  steps: [
+    {
+      text: "Make the croutons first: cut 2 slices of bread into small cubes about 2cm in size. Toss them in a bowl with 1 tablespoon of olive oil and a pinch of salt. Spread on a baking sheet and bake at 375°F (190°C) for 10–12 minutes until golden and crunchy.",
+      tip: "Watch them carefully! Croutons go from perfect to burnt very fast. Check them at 8 minutes!"
+    },
+    {
+      text: "Make the dressing: mince 1 garlic clove as finely as possible (almost into a paste). In a bowl, combine it with 3 tablespoons of mayonnaise, the juice of the whole lemon, 1 teaspoon of mustard, 2 tablespoons of olive oil, salt, and lots of black pepper. Whisk together until smooth.",
+    },
+    {
+      text: "Wash and thoroughly dry the romaine lettuce — wet lettuce makes dressing slide right off and the salad goes soggy. Tear or chop it into bite-sized pieces.",
+      tip: "Dry lettuce is absolutely essential! After washing, use a salad spinner or pat dry with paper towels. This single step makes a huge difference."
+    },
+    {
+      text: "Place lettuce in a large bowl. Drizzle most of the dressing over it. Toss gently to coat every leaf.",
+    },
+    {
+      text: "Add the croutons and most of the parmesan. Toss one more time gently.",
+    },
+    {
+      text: "Serve on plates. Add a drizzle of remaining dressing, the rest of the parmesan, and a generous amount of freshly cracked black pepper. Eat immediately!"
+    }
+  ],
+  tips: [
+    "Dry lettuce completely — wet salad is a sad salad",
+    "Make extra croutons — they are impossible not to snack on",
+    "Add grilled chicken on top to turn it into a complete meal"
+  ]
+},
+{
+  id: 10,
+  emoji: "🍌",
+  title: "Banana Bread",
+  category: "Baking",
+  time: "1h 15min",
+  difficulty: "easy",
+  servings: 10,
+  desc: "Moist, sweet, perfectly dense banana bread — the greatest use of overripe bananas on earth. This recipe fills your whole home with the most wonderful smell and takes very little effort!",
+  ingredients: [
+    { name: "banana", amount: "3 very ripe (almost black!)", required: true },
+    { name: "flour", amount: "1½ cups", required: true },
+    { name: "eggs", amount: "2 large", required: true },
+    { name: "butter", amount: "½ cup (115g) melted", required: true },
+    { name: "sugar", amount: "¾ cup", required: true },
+    { name: "vanilla extract", amount: "1 tsp", required: true },
+    { name: "baking soda", amount: "1 tsp", required: true },
+    { name: "salt", amount: "½ tsp", required: true },
+    { name: "cinnamon", amount: "½ tsp", required: false },
+    { name: "walnuts", amount: "½ cup chopped", required: false },
+    { name: "chocolate chips", amount: "½ cup", required: false },
+  ],
+  steps: [
+    {
+      text: "Preheat your oven to 350°F (175°C). Grease a 9×5 inch (23×13cm) loaf pan with butter or cooking spray. You can also line it with parchment paper for easy removal.",
+    },
+    {
+      text: "Peel the bananas and put them in a large bowl. Mash them with a fork until very smooth — some small lumps are fine but try to get most of it smooth. The blacker and more overripe the bananas, the sweeter and more flavorful your bread will be!",
+      tip: "Very overripe bananas — the kind that look 'too far gone' with lots of black spots — are IDEAL. They're much sweeter and softer. Don't throw them away, bake them!"
+    },
+    {
+      text: "Add the melted butter to the mashed banana and stir well. Then add the eggs, vanilla, and sugar. Stir everything together.",
+    },
+    {
+      text: "Add the flour, baking soda, salt, and cinnamon (if using). Stir gently until JUST combined — a few lumps are totally fine and normal! If you keep stirring, the bread will be dense and tough.",
+      tip: "Stop stirring the moment you can't see dry flour anymore. Over-mixed = tough, dense bread. Under-mixed = perfect, tender bread!"
+    },
+    {
+      text: "Gently fold in the walnuts or chocolate chips if you're using them.",
+    },
+    {
+      text: "Pour the batter into the prepared loaf pan. Bake for 55–65 minutes. Start checking at 55 minutes: insert a toothpick or thin knife into the center — if it comes out clean or with just a few moist crumbs (not wet batter), it's done!",
+      tip: "Ovens vary! If the top is getting very dark before the inside is done, loosely tent it with a piece of foil."
+    },
+    {
+      text: "Let the banana bread cool in the pan for 10 minutes, then carefully turn it out onto a wire rack. Slice and serve warm with a pat of butter!"
+    }
+  ],
+  tips: [
+    "The blacker the bananas, the better — don't waste overripe bananas, they're perfect for this!",
+    "This keeps at room temperature for 3 days, or slice and freeze individual pieces for up to 3 months",
+    "Adding a tablespoon of sour cream or yogurt makes it even more moist"
+  ]
+},
+{
+  id: 11,
+  emoji: "🥣",
+  title: "Overnight Oats",
+  category: "Breakfast",
+  time: "5 min + overnight",
+  difficulty: "easy",
+  servings: 1,
+  desc: "The no-cook breakfast that prepares itself while you sleep! Creamy, customizable, and perfect for busy mornings. Make it tonight, grab it from the fridge tomorrow, and you're out the door with a healthy breakfast.",
+  ingredients: [
+    { name: "oats", amount: "½ cup", required: true },
+    { name: "milk", amount: "½ cup", required: true },
+    { name: "yogurt", amount: "¼ cup", required: false },
+    { name: "honey", amount: "1 tbsp", required: false },
+    { name: "chia seeds", amount: "1 tbsp", required: false },
+    { name: "banana", amount: "½ sliced", required: false },
+    { name: "blueberries", amount: "¼ cup", required: false },
+    { name: "peanut butter", amount: "1 tbsp", required: false },
+  ],
+  steps: [
+    {
+      text: "Get a jar or container with a lid — a mason jar works perfectly.",
+    },
+    {
+      text: "Add the rolled oats, milk, yogurt (if using), honey, and chia seeds to the jar.",
+      tip: "Chia seeds are optional but they make the texture extra thick and pudding-like!"
+    },
+    {
+      text: "Put the lid on tightly and SHAKE vigorously until everything is combined. Or just stir with a spoon if that's easier.",
+    },
+    {
+      text: "Open the lid and add any toppings you want — sliced banana, berries, peanut butter — or keep it plain and add toppings in the morning.",
+    },
+    {
+      text: "Close the lid and place in the refrigerator OVERNIGHT (or for at least 4-6 hours).",
+    },
+    {
+      text: "In the morning, grab it from the fridge and eat it cold, or microwave for 60 seconds if you prefer warm oatmeal. Add a splash more milk if it's too thick."
+    }
+  ],
+  tips: [
+    "Make 3-4 jars at once on Sunday for grab-and-go breakfasts all week",
+    "The flavor combinations are endless: apple-cinnamon, chocolate-peanut butter, tropical mango-coconut",
+    "If your oats are too thick in the morning, just stir in a little extra milk"
+  ]
+},
+{
+  id: 12,
+  emoji: "🥗",
+  title: "Greek Salad",
+  category: "Salads",
+  time: "10 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "A refreshing, bright salad straight from the Greek islands — chunks of cucumber, sweet tomato, tangy feta, and briny olives, all tossed in a simple oregano dressing. No lettuce needed!",
+  ingredients: [
+    { name: "cucumber", amount: "1 large", required: true },
+    { name: "tomato", amount: "4 ripe", required: true },
+    { name: "bell pepper", amount: "1 green", required: true },
+    { name: "red onion", amount: "½", required: true },
+    { name: "feta cheese", amount: "200g block", required: true },
+    { name: "olives", amount: "½ cup Kalamata", required: true },
+    { name: "olive oil", amount: "¼ cup", required: true },
+    { name: "oregano", amount: "1 tbsp dried", required: true },
+    { name: "red wine vinegar", amount: "2 tbsp", required: false },
+  ],
+  steps: [
+    {
+      text: "Wash all vegetables. Cut the cucumber into thick half-moons (don't peel it fully — some stripes of peel look nice). Cut tomatoes into large chunks. Slice the bell pepper into strips. Thinly slice the red onion.",
+      tip: "Cut everything into BIG, chunky pieces — this isn't a finely chopped salad. Greeks eat it with a fork and knife!"
+    },
+    {
+      text: "Place all the chopped vegetables in a large bowl.",
+    },
+    {
+      text: "Add the olives whole or pitted and roughly torn.",
+    },
+    {
+      text: "Place the block of feta on top of the vegetables — DO NOT crumble it! In a real Greek salad, the feta is served as a thick slice on top for everyone to take their own portion.",
+    },
+    {
+      text: "Drizzle generously with olive oil, then sprinkle with dried oregano and a pinch of salt (go easy — feta and olives are already salty). Add red wine vinegar if using.",
+    },
+    {
+      text: "Serve immediately with crusty bread to soak up the amazing juices at the bottom of the bowl!"
+    }
+  ],
+  tips: [
+    "Use the best feta you can find — usually from Greece, sold in blocks in brine",
+    "Never put feta in the fridge before serving — it's best at room temperature",
+    "The secret is good olive oil — this salad is all about the quality of the ingredients"
+  ]
+},
+{
+  id: 13,
+  emoji: "🍜",
+  title: "Chicken Noodle Soup",
+  category: "Soups",
+  time: "45 min",
+  difficulty: "medium",
+  servings: 6,
+  desc: "The ultimate comfort food — a warm, healing bowl of golden broth with tender chicken, soft vegetables, and slurpy noodles. This is what you want when you're feeling sick or when it's cold outside.",
+  ingredients: [
+    { name: "chicken breast", amount: "2 boneless skinless", required: true },
+    { name: "carrot", amount: "3 large", required: true },
+    { name: "celery", amount: "3 stalks", required: true },
+    { name: "onion", amount: "1 large", required: true },
+    { name: "garlic", amount: "4 cloves", required: true },
+    { name: "chicken broth", amount: "8 cups", required: true },
+    { name: "egg noodles", amount: "200g", required: true },
+    { name: "olive oil", amount: "2 tbsp", required: true },
+    { name: "thyme", amount: "2 tsp dried", required: false },
+    { name: "parsley", amount: "¼ cup fresh chopped", required: false },
+    { name: "bay leaf", amount: "2", required: false },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Peel and dice the carrot, onion, and celery into small, even-sized pieces (about 1cm). Mince the garlic.",
+    },
+    {
+      text: "Heat olive oil in a large pot over MEDIUM heat. Add the diced vegetables (carrot, onion, celery) and cook for 8-10 minutes until they soften, stirring occasionally.",
+      tip: "This step is called a mirepoix — it's the flavor base for countless soups and stews!"
+    },
+    {
+      text: "Add the garlic and cook for 1 more minute until fragrant.",
+    },
+    {
+      text: "Pour in the chicken broth. Add the thyme, bay leaves, and a pinch of salt and pepper. Bring to a boil, then reduce heat to a simmer.",
+    },
+    {
+      text: "Add the chicken breasts directly to the simmering broth. Cook for 15-20 minutes until the chicken is cooked through (internal temperature 165°F).",
+    },
+    {
+      text: "Remove the chicken to a cutting board. Shred it with two forks (it should be very tender and easy to pull apart). Return the shredded chicken to the pot.",
+    },
+    {
+      text: "Add the egg noodles and cook according to package directions (usually 6-8 minutes). Remove the bay leaves. Stir in fresh parsley, taste and adjust seasoning. Serve hot!"
+    }
+  ],
+  tips: [
+    "For extra richness, use bone-in chicken thighs — they have more flavor",
+    "The soup gets even better the next day as flavors meld",
+    "Add a squeeze of lemon juice just before serving for brightness"
+  ]
+},
+{
+  id: 14,
+  emoji: "🍚",
+  title: "Perfect Rice (Fluffy Every Time)",
+  category: "Sides",
+  time: "20 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Fluffy, separate grains of rice that are never mushy or sticky. The absorption method is foolproof and works for white rice, basmati, or jasmine. Once you learn this, you'll never have a rice disaster again!",
+  ingredients: [
+    { name: "rice", amount: "1 cup", required: true },
+    { name: "water", amount: "2 cups", required: true },
+    { name: "salt", amount: "½ tsp", required: true },
+    { name: "butter", amount: "1 tbsp", required: false },
+  ],
+  steps: [
+    {
+      text: "Place the rice in a fine-mesh strainer and rinse under cold running water for 30 seconds. Swirl it with your hand until the water runs mostly clear (not milky white).",
+      tip: "Rinsing removes excess starch — this is the #1 secret to fluffy, non-sticky rice!"
+    },
+    {
+      text: "In a medium pot with a tight-fitting lid, combine the rinsed rice, water, and salt.",
+    },
+    {
+      text: "Bring to a boil over HIGH heat UNCOVERED. You'll see bubbles popping on the surface.",
+    },
+    {
+      text: "As soon as it boils, stir once, then put the lid on tightly. Turn the heat down to the LOWEST setting possible.",
+    },
+    {
+      text: "Cook for 18 minutes. DO NOT remove the lid. DO NOT stir. Just let it sit there and steam.",
+      tip: "I know it's tempting to peek — DON'T! All the steam escapes and ruins the rice. Trust the process!"
+    },
+    {
+      text: "After 18 minutes, turn the heat off. Let it sit, still covered, for another 5-10 minutes. This resting time lets the steam finish the job.",
+    },
+    {
+      text: "Fluff with a fork (not a spoon — a fork separates the grains gently). Add butter if desired and serve!"
+    }
+  ],
+  tips: [
+    "Different rices need different water ratios: 1:2 for white rice, 1:1.5 for basmati/jasmine, 1:2.5-3 for brown rice",
+    "Don't use a spoon to fluff — it mashes the grains",
+    "Leftover rice makes amazing fried rice the next day"
+  ]
+},
+{
+  id: 15,
+  emoji: "🍛",
+  title: "Creamy Garlic Shrimp",
+  category: "Seafood",
+  time: "15 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Succulent shrimp in a rich, velvety garlic cream sauce that comes together in MINUTES. Serve it over pasta, rice, or with crusty bread to soak up every last drop. Fancy enough for company, fast enough for a Tuesday!",
+  ingredients: [
+    { name: "shrimp", amount: "500g large, peeled", required: true },
+    { name: "garlic", amount: "6 cloves minced", required: true },
+    { name: "heavy cream", amount: "1 cup", required: true },
+    { name: "chicken broth", amount: "½ cup", required: true },
+    { name: "parmesan", amount: "½ cup grated", required: true },
+    { name: "butter", amount: "2 tbsp", required: true },
+    { name: "olive oil", amount: "1 tbsp", required: true },
+    { name: "paprika", amount: "1 tsp", required: false },
+    { name: "parsley", amount: "2 tbsp fresh chopped", required: false },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Pat the shrimp completely dry with paper towels. Season with salt, pepper, and paprika.",
+    },
+    {
+      text: "Heat olive oil in a large skillet over MEDIUM-HIGH heat. Add the shrimp in a single layer (work in batches if needed). Cook 1-2 minutes per side until pink and opaque. Remove shrimp to a plate — they won't be fully cooked through yet.",
+      tip: "Don't overcrowd the pan or the shrimp will steam instead of getting that beautiful golden sear!"
+    },
+    {
+      text: "Reduce heat to MEDIUM. Add butter to the same skillet. Once melted, add minced garlic and cook for 1 minute until fragrant (don't let it burn!).",
+    },
+    {
+      text: "Pour in the chicken broth and scrape up any browned bits from the bottom of the pan with a wooden spoon. Let it bubble and reduce slightly, about 2 minutes.",
+    },
+    {
+      text: "Reduce heat to LOW. Pour in the heavy cream and stir. Add the grated parmesan and stir until melted and smooth. The sauce should thicken slightly.",
+    },
+    {
+      text: "Return the shrimp to the skillet (including any juices on the plate). Simmer for 1-2 minutes until shrimp are cooked through and coated in sauce.",
+    },
+    {
+      text: "Garnish with fresh parsley and serve immediately over pasta, rice, or with crusty bread!"
+    }
+  ],
+  tips: [
+    "Buy shrimp with the shells on and peel them yourself — they have more flavor",
+    "For extra decadence, add a splash of white wine after the garlic",
+    "This sauce is also amazing with chicken or scallops"
+  ]
+},
+{
+  id: 16,
+  emoji: "🥧",
+  title: "Classic Apple Pie",
+  category: "Desserts",
+  time: "1h 30min",
+  difficulty: "medium",
+  servings: 8,
+  desc: "The all-American dessert — tender, cinnamon-spiced apples nestled in a flaky, buttery crust. Serve it warm with a scoop of vanilla ice cream for the perfect ending to any meal.",
+  ingredients: [
+    { name: "flour", amount: "2½ cups", required: true },
+    { name: "butter", amount: "1 cup (225g) cold cubed", required: true },
+    { name: "salt", amount: "1 tsp", required: true },
+    { name: "sugar", amount: "1 tbsp", required: true },
+    { name: "ice water", amount: "6-8 tbsp", required: true },
+    { name: "apples", amount: "6-7 medium (Granny Smith or Honeycrisp)", required: true },
+    { name: "brown sugar", amount: "¾ cup packed", required: true },
+    { name: "cinnamon", amount: "2 tsp", required: true },
+    { name: "lemon", amount: "1 juiced", required: true },
+    { name: "cornstarch", amount: "2 tbsp", required: true },
+    { name: "egg", amount: "1 for egg wash", required: false },
+  ],
+  steps: [
+    {
+      text: "Make the crust: In a large bowl, mix flour, salt, and sugar. Add the COLD butter cubes. Using a pastry cutter or your fingertips, work the butter into the flour until it resembles coarse meal with some pea-sized butter pieces remaining.",
+      tip: "Everything must be COLD — butter, water, even the bowl. Cold butter = flaky crust!"
+    },
+    {
+      text: "Add ice water 1 tablespoon at a time, tossing with a fork, until the dough just comes together when squeezed. Divide into two disks, wrap in plastic, and refrigerate for at least 1 hour.",
+    },
+    {
+      text: "Make the filling: Peel, core, and slice the apples thinly (about ¼ inch). In a large bowl, toss apples with lemon juice, brown sugar, cinnamon, and cornstarch. Set aside.",
+    },
+    {
+      text: "Preheat oven to 425°F (220°C). On a floured surface, roll out one disk of dough into a 12-inch circle. Transfer to a 9-inch pie dish, letting the excess hang over the edges.",
+    },
+    {
+      text: "Pile the apple filling into the crust — it will be high and mound in the center. Dot with small pieces of butter.",
+    },
+    {
+      text: "Roll out the second disk. Place it over the filling. Trim the excess dough, then crimp the edges together. Cut several slits in the top crust to let steam escape. Brush with beaten egg and sprinkle with sugar.",
+      tip: "Those slits are important — without them, steam builds up and makes the crust soggy or causes the filling to bubble out messily!"
+    },
+    {
+      text: "Bake at 425°F for 15 minutes, then reduce heat to 375°F (190°C) and bake for another 45-50 minutes until the crust is golden and the filling is bubbly. Cool for at least 2 hours before slicing — the filling needs to set!"
+    }
+  ],
+  tips: [
+    "Use a mix of apple varieties for complex flavor — tart + sweet is best",
+    "Place the pie dish on a baking sheet to catch any drips",
+    "If the edges brown too quickly, cover them with foil halfway through"
+  ]
+},
+{
+  id: 17,
+  emoji: "🌯",
+  title: "Chicken Burrito Bowl",
+  category: "Dinner",
+  time: "30 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "All the flavor of a burrito without the tortilla — seasoned chicken, fluffy rice, black beans, corn, and all your favorite toppings in a healthy, satisfying bowl. Meal prep heaven!",
+  ingredients: [
+    { name: "chicken breast", amount: "2 large", required: true },
+    { name: "rice", amount: "1 cup uncooked", required: true },
+    { name: "black beans", amount: "1 can drained", required: true },
+    { name: "corn", amount: "1 cup", required: false },
+    { name: "bell pepper", amount: "1", required: false },
+    { name: "onion", amount: "½", required: false },
+    { name: "lime", amount: "1", required: true },
+    { name: "cilantro", amount: "¼ cup chopped", required: false },
+    { name: "olive oil", amount: "2 tbsp", required: true },
+    { name: "cumin", amount: "2 tsp", required: true },
+    { name: "paprika", amount: "2 tsp", required: true },
+    { name: "garlic powder", amount: "1 tsp", required: true },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Cook the rice according to package directions. When done, fluff with a fork and stir in the juice of half the lime and chopped cilantro.",
+    },
+    {
+      text: "While rice cooks, cut chicken into bite-sized pieces. In a small bowl, mix cumin, paprika, garlic powder, salt, and pepper. Toss the chicken in this seasoning.",
+    },
+    {
+      text: "Heat olive oil in a large skillet over MEDIUM-HIGH heat. Add diced onion and bell pepper (if using) and cook for 3-4 minutes until softened.",
+    },
+    {
+      text: "Add the seasoned chicken to the skillet. Cook for 6-8 minutes, stirring occasionally, until chicken is cooked through and slightly browned.",
+      tip: "Don't move the chicken too much — let it sit and develop a nice sear on each side!"
+    },
+    {
+      text: "Warm the black beans and corn — you can do this in the microwave or in a small pot.",
+    },
+    {
+      text: "Assemble the bowls: Start with a base of cilantro-lime rice, then add chicken, black beans, and corn. Top with your favorite toppings.",
+    },
+    {
+      text: "Squeeze fresh lime juice over everything and enjoy!"
+    }
+  ],
+  tips: [
+    "Make it a feast with toppings: sour cream, shredded cheese, salsa, avocado, hot sauce",
+    "Double the recipe and meal prep for 4 days of lunches",
+    "For extra flavor, cook the rice in chicken broth instead of water"
+  ]
+},
+{
+  id: 18,
+  emoji: "🥘",
+  title: "One-Pan Lemon Herb Salmon",
+  category: "Seafood",
+  time: "25 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Tender, flaky salmon fillets roasted on a single pan with vibrant asparagus and colorful cherry tomatoes. Everything cooks together, the clean-up is minimal, and the result is restaurant-quality.",
+  ingredients: [
+    { name: "salmon", amount: "4 fillets", required: true },
+    { name: "asparagus", amount: "1 bunch", required: true },
+    { name: "cherry tomatoes", amount: "2 cups", required: true },
+    { name: "lemon", amount: "1 sliced + juice of ½", required: true },
+    { name: "garlic", amount: "4 cloves minced", required: true },
+    { name: "olive oil", amount: "3 tbsp", required: true },
+    { name: "oregano", amount: "1 tsp dried", required: false },
+    { name: "thyme", amount: "1 tsp dried", required: false },
+    { name: "parsley", amount: "2 tbsp fresh chopped", required: false },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Preheat oven to 400°F (200°C). Line a large baking sheet with parchment paper or foil for easy cleanup.",
+    },
+    {
+      text: "Pat the salmon fillets completely dry with paper towels. Place them on one half of the baking sheet. Season generously with salt and pepper.",
+    },
+    {
+      text: "Trim the woody ends off the asparagus (bend a spear — it will snap naturally where the tough part ends). Place asparagus and cherry tomatoes on the other half of the sheet.",
+    },
+    {
+      text: "In a small bowl, mix olive oil, minced garlic, dried herbs, and the juice of half a lemon. Drizzle this mixture over everything — salmon and vegetables.",
+      tip: "Don't skip drying the salmon — wet salmon steams instead of roasting and won't develop that nice exterior!"
+    },
+    {
+      text: "Arrange lemon slices on top of the salmon and scatter among the vegetables.",
+    },
+    {
+      text: "Roast for 12-15 minutes, depending on thickness of salmon. The salmon should be opaque and flake easily with a fork; asparagus should be tender.",
+    },
+    {
+      text: "Sprinkle with fresh parsley and serve immediately, with extra lemon wedges on the side."
+    }
+  ],
+  tips: [
+    "Salmon is done when it reaches 145°F internally or flakes easily",
+    "If your asparagus is thick, give it a 5-minute head start before adding salmon",
+    "Try this with broccoli, green beans, or zucchini — any vegetable works!"
+  ]
+},
+{
+  id: 19,
+  emoji: "🍲",
+  title: "French Onion Soup",
+  category: "Soups",
+  time: "1h 15min",
+  difficulty: "medium",
+  servings: 4,
+  desc: "Deeply caramelized onions in a rich beef broth, topped with a crusty bread slice and gooey, melted cheese. This classic French bistro soup tastes like it simmered all day — and the cheesy topping is pure heaven.",
+  ingredients: [
+    { name: "onion", amount: "4 large yellow or sweet", required: true },
+    { name: "butter", amount: "4 tbsp", required: true },
+    { name: "beef broth", amount: "6 cups", required: true },
+    { name: "thyme", amount: "3 sprigs fresh or 1 tsp dried", required: false },
+    { name: "bay leaf", amount: "2", required: false },
+    { name: "baguette", amount: "4 thick slices", required: true },
+    { name: "gruyere cheese", amount: "1½ cups grated", required: true },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Slice the onions thinly (about ⅛ inch). This is the only vegetable — take your time and make them uniform.",
+    },
+    {
+      text: "In a large heavy-bottomed pot, melt butter over MEDIUM heat. Add all the onions. Cook for 10 minutes, stirring occasionally, until softened.",
+    },
+    {
+      text: "Reduce heat to MEDIUM-LOW. Continue cooking for 30-40 minutes, stirring every 5 minutes, until onions are deeply golden brown and caramelized. This takes patience!",
+      tip: "Don't rush this! The slow caramelization is what creates that sweet, deep, complex flavor. If they start sticking, add a splash of water and scrape the bottom."
+    },
+    {
+      text: "Sprinkle with a little salt and pepper. Pour in about ½ cup of broth and scrape up all the browned bits from the bottom of the pot — that's pure flavor!",
+    },
+    {
+      text: "Add the remaining broth, thyme, and bay leaves. Bring to a boil, then reduce heat and simmer for 20 minutes. Remove bay leaves and thyme sprigs.",
+    },
+    {
+      text: "While soup simmers, toast the baguette slices until crisp and golden.",
+    },
+    {
+      text: "Preheat your oven's broiler. Ladle soup into oven-safe bowls. Place a toasted baguette slice on top of each. Pile grated cheese generously over the bread and slightly over the edges.",
+    },
+    {
+      text: "Place bowls on a baking sheet and broil for 2-3 minutes until cheese is bubbly and golden brown. Serve immediately — the bowls will be VERY hot!"
+    }
+  ],
+  tips: [
+    "Use sweet onions like Vidalia if available — they caramelize beautifully",
+    "A splash of sherry or brandy added after caramelizing adds incredible depth",
+    "Protect your spoon from the hot cheese by serving with a soup spoon and fork"
+  ]
+},
+{
+  id: 20,
+  emoji: "🥘",
+  title: "Paella",
+  category: "Dinner",
+  time: "1h",
+  difficulty: "medium",
+  servings: 6,
+  desc: "Spain's most famous rice dish — fragrant saffron rice studded with chicken, seafood, and chorizo, all cooked in one wide pan with a coveted crispy bottom crust called socarrat. It's a fiesta on a plate!",
+  ingredients: [
+    { name: "rice", amount: "2 cups short-grain (like Arborio)", required: true },
+    { name: "chicken breast", amount: "2 thighs or breasts", required: true },
+    { name: "shrimp", amount: "300g large", required: true },
+    { name: "chorizo", amount: "200g sliced", required: true },
+    { name: "onion", amount: "1 diced", required: true },
+    { name: "bell pepper", amount: "1 red diced", required: true },
+    { name: "garlic", amount: "4 cloves minced", required: true },
+    { name: "canned tomatoes", amount: "1 cup crushed", required: true },
+    { name: "chicken broth", amount: "4 cups", required: true },
+    { name: "saffron", amount: "large pinch", required: true },
+    { name: "paprika", amount: "2 tsp", required: true },
+    { name: "peas", amount: "½ cup", required: false },
+    { name: "lemon", amount: "1 cut into wedges", required: false },
+    { name: "olive oil", amount: "3 tbsp", required: true },
+    { name: "salt", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Heat saffron in a dry small pan for 30 seconds to bloom it, then crumble into warm chicken broth. Let it steep.",
+    },
+    {
+      text: "Season chicken with salt and paprika. Heat olive oil in a large paella pan or wide skillet over MEDIUM-HIGH heat. Brown chicken on both sides (not fully cooked). Remove and set aside.",
+    },
+    {
+      text: "In the same pan, add chorizo and cook until it releases its oil, about 2 minutes. Add onion and bell pepper, cook for 5 minutes until softened. Add garlic and cook 1 minute more.",
+    },
+    {
+      text: "Add crushed tomatoes and cook for 2 minutes, stirring to scrape up any bits.",
+    },
+    {
+      text: "Add the rice and stir to coat in the mixture for 1-2 minutes until slightly translucent.",
+      tip: "Toasting the rice in the pan before adding liquid gives it a nutty flavor and helps it stay firm."
+    },
+    {
+      text: "Pour in the saffron-infused broth ALL AT ONCE. Stir to distribute rice evenly. DO NOT STIR AGAIN after this point — that's the rule of paella!",
+      tip: "No stirring! Stirring releases starch and makes the rice creamy like risotto. Paella should have separate grains."
+    },
+    {
+      text: "Arrange the chicken pieces and shrimp on top, pushing them slightly into the rice. Cook over MEDIUM heat for 10 minutes without stirring.",
+    },
+    {
+      text: "Reduce heat to LOW and cook for another 10-15 minutes until liquid is absorbed and rice is tender. In the last 5 minutes, scatter peas on top.",
+    },
+    {
+      text: "Listen for a crackling sound in the last few minutes — that's the socarrat forming, the crispy bottom crust. When you hear it, remove from heat. Cover with foil and rest 5 minutes. Serve with lemon wedges!"
+    }
+  ],
+  tips: [
+    "A wide, shallow pan is essential for even cooking and socarrat formation",
+    "Authentic paella uses bomba or Calasparra rice — Arborio works too",
+    "The socarrat is the prize — don't scrape it off, it's the best part!"
+  ]
+},
+{
+  id: 21,
+  emoji: "🥣",
+  title: "Tom Kha Gai (Thai Coconut Soup)",
+  category: "Soups",
+  time: "30 min",
+  difficulty: "medium",
+  servings: 4,
+  desc: "A fragrant, creamy Thai soup with coconut milk, galangal, lemongrass, and chicken. It's sour, salty, creamy, and slightly spicy all at once — a flavor explosion that's incredibly soothing.",
+  ingredients: [
+    { name: "chicken breast", amount: "2 thinly sliced", required: true },
+    { name: "coconut milk", amount: "2 cans (400ml each)", required: true },
+    { name: "chicken broth", amount: "2 cups", required: true },
+    { name: "lemongrass", amount: "2 stalks", required: true },
+    { name: "galangal", amount: "2-inch piece (or ginger)", required: true },
+    { name: "mushroom", amount: "200g", required: true },
+    { name: "lime", amount: "3 juiced", required: true },
+    { name: "fish sauce", amount: "3 tbsp", required: true },
+    { name: "chili", amount: "2 Thai bird's eye, smashed", required: false },
+    { name: "cilantro", amount: "¼ cup chopped", required: false },
+    { name: "shallot", amount: "2 sliced", required: false },
+  ],
+  steps: [
+    {
+      text: "Prepare the aromatics: Bruise lemongrass stalks with the back of a knife and cut into 2-inch pieces. Peel and slice galangal into thin rounds. Smash chilies slightly.",
+    },
+    {
+      text: "In a large pot, combine chicken broth, coconut milk, lemongrass, galangal, and smashed chilies. Bring to a gentle simmer over MEDIUM heat.",
+      tip: "Don't boil vigorously — coconut milk can curdle at high heat. Gentle simmer only!"
+    },
+    {
+      text: "Add the sliced chicken and mushrooms. Simmer gently for 8-10 minutes until chicken is cooked through.",
+    },
+    {
+      text: "Remove from heat. Stir in fish sauce and lime juice. The lime juice should be added at the end to keep its fresh flavor.",
+    },
+    {
+      text: "Fish out the lemongrass and galangal pieces (they're for flavor only, not eating).",
+    },
+    {
+      text: "Taste and adjust: more fish sauce for saltiness, more lime for sourness, more chilies for heat. It should be a perfect balance of salty, sour, and creamy.",
+    },
+    {
+      text: "Garnish with fresh cilantro and sliced shallots. Serve hot with jasmine rice."
+    }
+  ],
+  tips: [
+    "Galangal is different from ginger — it's more floral and less spicy. Find it frozen in Asian markets if not fresh",
+    "Tom kha is all about balance — adjust lime and fish sauce until it sings",
+    "Add shrimp instead of chicken for Tom Kha Goong"
+  ]
+},
+{
+  id: 22,
+  emoji: "🍝",
+  title: "Pesto Pasta",
+  category: "Pasta",
+  time: "15 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "Bright, fresh, garlicky pesto coats every strand of pasta in this 15-minute wonder. Homemade pesto is infinitely better than jarred — it takes 5 minutes and tastes like summer in a bowl.",
+  ingredients: [
+    { name: "basil", amount: "2 cups fresh packed", required: true },
+    { name: "pine nuts", amount: "¼ cup", required: true },
+    { name: "garlic", amount: "2 cloves", required: true },
+    { name: "parmesan", amount: "½ cup grated", required: true },
+    { name: "olive oil", amount: "½ cup good quality", required: true },
+    { name: "pasta", amount: "400g (trofie, linguine, or spaghetti)", required: true },
+    { name: "salt", amount: "to taste", required: true },
+    { name: "black pepper", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Bring a large pot of salted water to a boil. Cook pasta according to package directions until al dente.",
+    },
+    {
+      text: "While pasta cooks, make the pesto. In a food processor, combine basil leaves, pine nuts, garlic, and a pinch of salt. Pulse until roughly chopped.",
+    },
+    {
+      text: "With the processor running, slowly drizzle in the olive oil until the mixture is smooth but still has some texture. You may not need all the oil.",
+      tip: "Don't over-process! A little texture is good — you want to see tiny bits of basil and nuts."
+    },
+    {
+      text: "Transfer to a bowl and stir in the grated Parmesan. Taste and adjust salt.",
+    },
+    {
+      text: "Before draining pasta, reserve ½ cup of starchy pasta water.",
+    },
+    {
+      text: "Drain pasta and return it to the pot (off heat). Add the pesto and a splash of pasta water. Toss vigorously — the water helps the pesto coat the pasta evenly and become silky.",
+    },
+    {
+      text: "Serve immediately with extra Parmesan and a drizzle of olive oil."
+    }
+  ],
+  tips: [
+    "Toast the pine nuts in a dry pan for 2 minutes for deeper flavor",
+    "Pesto oxidizes and darkens — that's normal! To keep it bright, press plastic wrap directly on the surface",
+    "Try it with walnuts or almonds instead of pine nuts for a budget-friendly version"
+  ]
+},
+{
+  id: 23,
+  emoji: "🍖",
+  title: "BBQ Ribs (Oven-Baked)",
+  category: "Dinner",
+  time: "2h 30min",
+  difficulty: "medium",
+  servings: 4,
+  desc: "Fall-off-the-bone tender pork ribs with a sticky, caramelized BBQ glaze — made entirely in your oven. No grill required! They're slow-baked until tender, then sauced and broiled to perfection.",
+  ingredients: [
+    { name: "pork ribs", amount: "2 racks (baby back or spare ribs)", required: true },
+    { name: "brown sugar", amount: "¼ cup", required: true },
+    { name: "paprika", amount: "2 tbsp", required: true },
+    { name: "garlic powder", amount: "1 tbsp", required: true },
+    { name: "onion powder", amount: "1 tbsp", required: true },
+    { name: "cumin", amount: "1 tsp", required: false },
+    { name: "chili powder", amount: "1 tsp", required: false },
+    { name: "salt", amount: "1 tbsp", required: true },
+    { name: "black pepper", amount: "1 tbsp", required: true },
+    { name: "BBQ sauce", amount: "1½ cups your favorite", required: true },
+  ],
+  steps: [
+    {
+      text: "Preheat oven to 275°F (135°C).",
+    },
+    {
+      text: "Remove the thin membrane from the back of the ribs: Slide a knife under the membrane at one end, grab it with a paper towel, and pull it off. This is essential for tender ribs!",
+      tip: "That membrane is tough and chewy — removing it lets the seasoning penetrate and makes ribs tender!"
+    },
+    {
+      text: "In a small bowl, mix brown sugar, paprika, garlic powder, onion powder, cumin, chili powder, salt, and pepper. This is your dry rub.",
+    },
+    {
+      text: "Rub the spice mixture all over both sides of the ribs, pressing to adhere.",
+    },
+    {
+      text: "Place each rack on a large piece of foil. Wrap tightly. Place on a baking sheet, meat-side up.",
+    },
+    {
+      text: "Bake for 2½ hours until the meat is tender and pulling away from the bones slightly.",
+    },
+    {
+      text: "Carefully open foil (watch for steam!). Brush both sides generously with BBQ sauce.",
+    },
+    {
+      text: "Turn oven to broil. Place ribs on a foil-lined baking sheet, meat-side up. Broil for 2-3 minutes until sauce bubbles and caramelizes. Watch carefully — it burns fast!",
+    },
+    {
+      text: "Let rest 10 minutes, then slice between the bones and serve with extra sauce."
+    }
+  ],
+  tips: [
+    "For extra smokiness, add liquid smoke to the BBQ sauce",
+    "The ribs can be baked a day ahead — just sauce and broil before serving",
+    "Reserve the foil packet juices and mix into your BBQ sauce for extra flavor"
+  ]
+},
+{
+  id: 24,
+  emoji: "🥧",
+  title: "Lemon Bars",
+  category: "Desserts",
+  time: "1h",
+  difficulty: "medium",
+  servings: 16,
+  desc: "Buttery shortbread crust topped with a bright, tangy, perfectly sweet lemon filling. These classic lemon bars are sunshine on a plate — the ultimate treat for lemon lovers.",
+  ingredients: [
+    { name: "flour", amount: "2 cups", required: true },
+    { name: "butter", amount: "1 cup (225g) cold cubed", required: true },
+    { name: "powdered sugar", amount: "½ cup + more for dusting", required: true },
+    { name: "salt", amount: "¼ tsp", required: true },
+    { name: "eggs", amount: "4 large", required: true },
+    { name: "sugar", amount: "1½ cups", required: true },
+    { name: "lemon", amount: "¾ cup fresh juice (about 4 lemons)", required: true },
+    { name: "lemon zest", amount: "2 tbsp", required: true },
+    { name: "flour", amount: "¼ cup (for filling)", required: true },
+  ],
+  steps: [
+    {
+      text: "Preheat oven to 350°F (175°C). Line a 9x13-inch baking pan with parchment paper, leaving overhang on two sides.",
+    },
+    {
+      text: "Make the crust: In a food processor, pulse 2 cups flour, ½ cup powdered sugar, and salt. Add cold butter cubes and pulse until mixture resembles coarse meal with pea-sized butter bits. Press firmly into the prepared pan.",
+      tip: "Press the crust firmly — if it's loose, it will crumble when you cut the bars."
+    },
+    {
+      text: "Bake crust for 18-20 minutes until lightly golden around edges. Remove from oven (leave oven on).",
+    },
+    {
+      text: "While crust bakes, make filling: In a large bowl, whisk eggs and granulated sugar until smooth. Whisk in lemon juice, lemon zest, and ¼ cup flour until completely combined.",
+    },
+    {
+      text: "Pour filling over the HOT crust (this helps it set properly).",
+    },
+    {
+      text: "Bake for 20-25 minutes until the filling is set — it should no longer jiggle in the center when gently shaken.",
+    },
+    {
+      text: "Cool completely at room temperature, then refrigerate for at least 2 hours until fully chilled and firm.",
+    },
+    {
+      text: "Use parchment overhang to lift out of pan. Dust generously with powdered sugar, cut into squares, and serve cold."
+    }
+  ],
+  tips: [
+    "Dust with powdered sugar just before serving — it dissolves into the bars if left too long",
+    "For clean cuts, wipe your knife clean between each cut",
+    "Add a teaspoon of lavender or thyme to the crust for an herby twist"
+  ]
+},
+{
+  id: 25,
+  emoji: "🍛",
+  title: "Chana Masala",
+  category: "Dinner",
+  time: "35 min",
+  difficulty: "easy",
+  servings: 4,
+  desc: "A beloved North Indian chickpea curry simmered in a spicy, tangy tomato-onion gravy. It's deeply flavorful, completely vegetarian, and comes together quickly with pantry staples.",
+  ingredients: [
+    { name: "chickpeas", amount: "2 cans drained", required: true },
+    { name: "onion", amount: "1 large finely chopped", required: true },
+    { name: "garlic", amount: "4 cloves minced", required: true },
+    { name: "ginger", amount: "1 tbsp grated", required: true },
+    { name: "canned tomatoes", amount: "1 can (400g) crushed", required: true },
+    { name: "cumin seeds", amount: "1 tsp", required: true },
+    { name: "coriander powder", amount: "2 tsp", required: true },
+    { name: "cumin powder", amount: "1 tsp", required: true },
+    { name: "turmeric", amount: "½ tsp", required: true },
+    { name: "garam masala", amount: "1 tsp", required: true },
+    { name: "chili powder", amount: "½ tsp (or to taste)", required: false },
+    { name: "lemon", amount: "½ juiced", required: true },
+    { name: "cilantro", amount: "¼ cup chopped", required: false },
+    { name: "oil", amount: "2 tbsp", required: true },
+    { name: "salt", amount: "to taste", required: true },
+  ],
+  steps: [
+    {
+      text: "Heat oil in a large pot over MEDIUM heat. Add cumin seeds and let them sizzle for 30 seconds until fragrant.",
+    },
+    {
+      text: "Add chopped onion and cook for 8-10 minutes until golden brown, stirring occasionally.",
+      tip: "Properly browning the onions is key — it builds the flavor base for the whole dish!"
+    },
+    {
+      text: "Add garlic and ginger. Cook for 1 minute until fragrant.",
+    },
+    {
+      text: "Add coriander powder, cumin powder, turmeric, chili powder, and a pinch of salt. Stir and cook for 30 seconds to bloom the spices.",
+    },
+    {
+      text: "Add crushed tomatoes and ½ cup water. Bring to a simmer and cook for 10 minutes until the oil separates and floats to the top — this means the masala is perfectly cooked.",
+    },
+    {
+      text: "Add the drained chickpeas. Stir to coat in the masala. Simmer for 10-15 minutes, adding water if needed for your desired consistency. Mash some chickpeas against the pot to thicken the gravy.",
+    },
+    {
+      text: "Stir in garam masala and lemon juice. Taste and adjust salt. Garnish with fresh cilantro and serve with rice or naan."
+    }
+  ],
+  tips: [
+    "The oil separating from the masala is the sign of a perfectly cooked curry — don't rush this step",
+    "Make it a day ahead — chana masala gets even better overnight",
+    "Add a spoonful of yogurt or coconut milk for a creamy version"
+  ]
+},
+];
+// ─────────────────────────────────────────────
+//  HOW TO ADD MORE RECIPES
+//  Copy the block above (from { id: ... to the closing },)
+//  Paste it inside the RECIPES array above
+//  Change: id (increment), emoji, title, category, time, difficulty, servings, desc
+//  Add ingredients: { name: "...", amount: "...", required: true/false }
+//  Add steps: { text: "...", tip: "..." }  (tip is optional)
+//  Add tips: [ "tip 1", "tip 2", "tip 3" ]
+// ─────────────────────────────────────────────
+
+
+// ─────────────────────────────────────────────
+//  APP STATE
+// ─────────────────────────────────────────────
+let selected = [];
+let currentFilter = "All";
+let acIndex = -1;
+
+// ─────────────────────────────────────────────
+//  QUICK ADD BUTTONS
+// ─────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+  const row = document.getElementById("quickRow");
+  QUICK.forEach(name => {
+    const btn = document.createElement("button");
+    btn.className = "quick-btn";
+    const found = INGREDIENTS.find(i => i.name === name);
+    btn.textContent = (found ? found.emoji + " " : "") + name;
+    btn.onclick = () => addIngredient(name);
+    row.appendChild(btn);
+  });
+});
+
+// ─────────────────────────────────────────────
+//  AUTOCOMPLETE
+// ─────────────────────────────────────────────
+const input = document.getElementById("ingredientInput");
+const acList = document.getElementById("autocompleteList");
+
+input.addEventListener("input", () => {
+  const q = input.value.trim().toLowerCase();
+  acList.innerHTML = "";
+  acIndex = -1;
+  if (q.length < 1) { acList.classList.remove("open"); return; }
+
+  const matches = INGREDIENTS.filter(i =>
+    i.name.toLowerCase().includes(q) && !selected.includes(i.name)
+  ).slice(0, 8);
+
+  if (!matches.length) { acList.classList.remove("open"); return; }
+
+  matches.forEach((item, idx) => {
+    const div = document.createElement("div");
+    div.className = "autocomplete-item";
+    const highlighted = item.name.replace(new RegExp(`(${q})`, "gi"), "<b>$1</b>");
+    div.innerHTML = `<span class="emoji">${item.emoji}</span> ${highlighted}`;
+    div.addEventListener("click", () => selectAc(item.name));
+    acList.appendChild(div);
+  });
+  acList.classList.add("open");
+});
+
+input.addEventListener("keydown", e => {
+  const items = acList.querySelectorAll(".autocomplete-item");
+  if (e.key === "ArrowDown") {
+    acIndex = Math.min(acIndex + 1, items.length - 1);
+    items.forEach((el, i) => el.classList.toggle("highlighted", i === acIndex));
+  } else if (e.key === "ArrowUp") {
+    acIndex = Math.max(acIndex - 1, 0);
+    items.forEach((el, i) => el.classList.toggle("highlighted", i === acIndex));
+  } else if (e.key === "Enter") {
+    if (acIndex >= 0 && items[acIndex]) {
+      const name = items[acIndex].textContent.trim().replace(/^.\s/, "").trim();
+      const match = INGREDIENTS.find(i => i.name === name || items[acIndex].textContent.includes(i.name));
+      if (match) selectAc(match.name);
+    } else if (input.value.trim()) {
+      addIngredient(input.value.trim().toLowerCase());
+    }
+  } else if (e.key === "Escape") {
+    acList.classList.remove("open");
+  }
+});
+
+document.addEventListener("click", e => {
+  if (!e.target.closest(".search-wrap")) acList.classList.remove("open");
+});
+
+function selectAc(name) {
+  addIngredient(name);
+  acList.classList.remove("open");
+  input.value = "";
+}
+
+// ─────────────────────────────────────────────
+//  CHIP MANAGEMENT
+// ─────────────────────────────────────────────
+function addIngredient(name) {
+  name = name.toLowerCase().trim();
+  if (!name || selected.includes(name)) return;
+  selected.push(name);
+  renderChips();
+  input.value = "";
+  acList.classList.remove("open");
+}
+
+function removeIngredient(name) {
+  selected = selected.filter(s => s !== name);
+  renderChips();
+}
+
+function renderChips() {
+  const container = document.getElementById("chipsContainer");
+  const empty = document.getElementById("chipEmpty");
+  container.innerHTML = "";
+  if (!selected.length) {
+    container.appendChild(Object.assign(document.createElement("span"), {
+      className: "chip-empty",
+      textContent: "Nothing added yet — start typing above!"
+    }));
+    return;
+  }
+  selected.forEach(name => {
+    const found = INGREDIENTS.find(i => i.name === name);
+    const chip = document.createElement("div");
+    chip.className = "chip";
+    chip.innerHTML = `${found ? found.emoji + " " : ""}${name} <span class="remove" onclick="removeIngredient('${name}')">✕</span>`;
+    container.appendChild(chip);
+  });
+}
+
+function clearAll() {
+  selected = [];
+  renderChips();
+  document.getElementById("resultsSection").style.display = "none";
+  document.getElementById("initialState").style.display = "block";
+}
+
+// ─────────────────────────────────────────────
+//  RECIPE MATCHING
+// ─────────────────────────────────────────────
+function matchScore(recipe) {
+  const required = recipe.ingredients.filter(i => i.required).map(i => i.name.toLowerCase());
+  const all = recipe.ingredients.map(i => i.name.toLowerCase());
+  const have = selected.map(s => s.toLowerCase());
+
+  let matchedRequired = required.filter(r => have.some(h => r.includes(h) || h.includes(r)));
+  let matchedAll = all.filter(r => have.some(h => r.includes(h) || h.includes(r)));
+
+  if (required.length === 0) return 0;
+  const pct = matchedRequired.length / required.length;
+  return pct;
+}
+
+function findRecipes() {
+  if (!selected.length) {
+    alert("Please add at least one ingredient first!");
+    return;
+  }
+
+  document.getElementById("initialState").style.display = "none";
+  document.getElementById("resultsSection").style.display = "block";
+
+  const scored = RECIPES.map(r => ({ ...r, score: matchScore(r) }))
+    .filter(r => r.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const categories = ["All", ...new Set(RECIPES.map(r => r.category))];
+  renderFilters(categories, scored);
+  renderResults(scored, currentFilter);
+}
+
+function renderFilters(cats, all) {
+  const row = document.getElementById("filterRow");
+  row.innerHTML = "";
+  cats.forEach(cat => {
+    const count = cat === "All" ? all.length : all.filter(r => r.category === cat).length;
+    if (count === 0 && cat !== "All") return;
+    const btn = document.createElement("button");
+    btn.className = "filter-tab" + (cat === currentFilter ? " active" : "");
+    btn.textContent = `${cat} (${count})`;
+    btn.onclick = () => {
+      currentFilter = cat;
+      document.querySelectorAll(".filter-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const scored = RECIPES.map(r => ({ ...r, score: matchScore(r) }))
+        .filter(r => r.score > 0)
+        .sort((a, b) => b.score - a.score);
+      renderResults(scored, currentFilter);
+    };
+    row.appendChild(btn);
+  });
+}
+
+function renderResults(scored, filter) {
+  const filtered = filter === "All" ? scored : scored.filter(r => r.category === filter);
+  const grid = document.getElementById("resultsGrid");
+  const title = document.getElementById("resultsTitle");
+  const countEl = document.getElementById("resultsCount");
+
+  title.textContent = filtered.length ? "Here's what you can cook! 🎉" : "No matches found";
+  countEl.textContent = filtered.length
+    ? `Found ${filtered.length} recipe${filtered.length !== 1 ? "s" : ""} based on your ${selected.length} ingredient${selected.length !== 1 ? "s" : ""}`
+    : "Try adding more ingredients or removing some filters.";
+
+  grid.innerHTML = "";
+  filtered.forEach((recipe, i) => {
+    const card = document.createElement("div");
+    card.className = "recipe-card";
+    card.style.animationDelay = `${i * 0.05}s`;
+
+    const have = recipe.ingredients
+      .filter(ing => selected.some(s => ing.name.toLowerCase().includes(s) || s.includes(ing.name.toLowerCase())))
+      .map(i => i.name);
+
+    const pct = Math.round(recipe.score * 100);
+    const diffClass = recipe.difficulty;
+
+    card.innerHTML = `
+      <div class="card-emoji">${recipe.emoji}</div>
+      <div class="card-body">
+        <div class="card-title">${recipe.title}</div>
+        <div class="card-meta">
+          <span class="badge badge-time">⏱ ${recipe.time}</span>
+          <span class="badge badge-diff ${diffClass}">${recipe.difficulty}</span>
+          <span class="badge badge-cat">${recipe.category}</span>
+        </div>
+        <div class="card-desc">${recipe.desc}</div>
+        <div class="match-line">
+          ✅ You have: ${have.slice(0,4).map(n => `<span>${n}</span>`).join("")}${have.length > 4 ? `<span>+${have.length-4} more</span>` : ""}
+        </div>
+      </div>`;
+    card.onclick = () => openModal(recipe);
+    grid.appendChild(card);
+  });
+}
+
+// ─────────────────────────────────────────────
+//  MODAL
+// ─────────────────────────────────────────────
+function openModal(recipe) {
+  document.getElementById("modalEmoji").textContent = recipe.emoji;
+  document.getElementById("modalTitle").textContent = recipe.title;
+  document.getElementById("modalDesc").textContent = recipe.desc;
+
+  document.getElementById("modalMeta").innerHTML = `
+    <span class="badge badge-time">⏱ ${recipe.time}</span>
+    <span class="badge badge-diff ${recipe.difficulty}">${recipe.difficulty}</span>
+    <span class="badge badge-cat">${recipe.category}</span>
+    <span class="badge badge-cat">🍽 ${recipe.servings} servings</span>`;
+
+  const ingrGrid = document.getElementById("modalIngredients");
+  ingrGrid.innerHTML = "";
+  recipe.ingredients.forEach(ing => {
+    const have = selected.some(s => ing.name.toLowerCase().includes(s) || s.includes(ing.name.toLowerCase()));
+    const div = document.createElement("div");
+    div.className = "ingr-item " + (have ? "have" : "missing");
+    div.innerHTML = `<span>${have ? "✅" : "❌"}</span> <strong>${ing.amount}</strong>&nbsp;${ing.name}`;
+    ingrGrid.appendChild(div);
+  });
+
+  const stepsList = document.getElementById("modalSteps");
+  stepsList.innerHTML = "";
+  recipe.steps.forEach((step, i) => {
+    const li = document.createElement("li");
+    li.className = "step-item";
+    li.innerHTML = `
+      <div class="step-num">${i + 1}</div>
+      <div class="step-text">
+        ${step.text}
+        ${step.tip ? `<div class="step-tip">💡 ${step.tip}</div>` : ""}
+      </div>`;
+    stepsList.appendChild(li);
+  });
+
+  if (recipe.tips && recipe.tips.length) {
+    document.getElementById("modalTips").innerHTML = `
+      <h4>⭐ Pro Tips</h4>
+      <ul>${recipe.tips.map(t => `<li>${t}</li>`).join("")}</ul>`;
+    document.getElementById("modalTips").style.display = "block";
+  } else {
+    document.getElementById("modalTips").style.display = "none";
+  }
+
+  document.getElementById("modalOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById("modalOverlay")) closeModalBtn();
+}
+
+function closeModalBtn() {
+  document.getElementById("modalOverlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModalBtn();
+});
+</script>
+</body>
+</html>
